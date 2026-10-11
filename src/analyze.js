@@ -106,7 +106,7 @@ export async function analyze(data, env) {
             type: types.viaversion
         },
         via_bungee_waterfall: {
-            message: "For Bungee/Waterfall you either need to move Via* to all backend servers or just use Velocity",
+            message: "For Bungee/Waterfall you either need to move Via* to all backend servers or install the ViaBungee Addon or just use Velocity",
             type: types.viaversion
         },
         viaversion_outdated: {
