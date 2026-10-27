@@ -21,7 +21,7 @@ const unsupported = [{
     detections: ["dev.lone.itemsadder."]
 }, {
     name: "MythicLib",
-    message: "MythicLib (MMOLib) is not supported",
+    message: "MythicLib (MMOLib/MythicMobs) is not supported",
     detections: ["io.lumine.mythic."]
 }, {
     name: "Nexo",
