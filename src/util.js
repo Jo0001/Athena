@@ -1,4 +1,4 @@
-const UA = "Athena v0.0.0 by Jo0001";
+const UA = "Athena v0.0.1 by Jo0001";
 
 /**
  * Function to provide error messages as nice JSON
@@ -17,7 +17,7 @@ export function printError(type, message, code) {
 }
 
 export async function fetchRaw(url) {
-    let req = await fetch(url, {headers: {"User-Agent": UA}});
+    let req = await fetch(url, {headers: {"User-Agent": UA, "Accept": "text/plain, */*;q=0.8"}});
     if (req.ok) {
         return await req.text();
     } else {
@@ -26,7 +26,7 @@ export async function fetchRaw(url) {
 }
 
 export async function fetchJSON(url) {
-    let req = await fetch(url, {headers: {"User-Agent": UA}});
+    let req = await fetch(url, {headers: {"User-Agent": UA, "Accept": "application/json, application/*+json"}});
     if (req.ok) {
         return await req.json();
     } else {
