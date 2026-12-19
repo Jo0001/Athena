@@ -17,14 +17,22 @@ async function proxyDifferenceRaw(platform, platformString) {
         return waterVersionJSON.id - currentBuild;
     } else if (platform === "velocity") {
         let veloVersion = platformString.split(" ");
-        if (veloVersion[0] === "3.3.0-SNAPSHOT") {
-            //outdated/unsupported
-            return 999;
+
+        let veloBuild = await fetchJSON("https://fill.papermc.io/v3/projects/velocity/versions");
+        const result = veloBuild.versions.find(
+            item => item.version.id === veloVersion[0]
+        );
+        const version = result?.version;
+
+        if (version.support.status === "UNSUPPORTED") {
+            return 999;//outdated/unsupported
         }
-        let veloBuild = (await fetchJSON("https://fill.papermc.io/v3/projects/velocity/versions/" + veloVersion[0] + "/builds/latest")).id;
+
+        const builds = result?.builds.at(-1);
+
         currentBuild = platformString.split("-b")[1].replace(")", "");//legacy format
         currentBuild = isNaN(currentBuild) ? platformString.split("-b")[2].replace(")", "") : currentBuild;
-        return veloBuild - currentBuild;
+        return builds - currentBuild;
     }
     return -1;
 }
