@@ -8,6 +8,8 @@ export default {
     async fetch(request, env, ctx) {
         const {pathname, searchParams} = new URL(request.url);
 
+        const type = request.headers.get("Accept")?.includes("json") ? "json" : "plain";
+
         try {
             if (request.method === "POST") {
                 if (pathname.startsWith("/v0/analyze/url")) {
@@ -45,7 +47,7 @@ export default {
                     return sites();
                 }
                 if (pathname.startsWith("/v0/proxy/difference")) {
-                    return await proxyDifference(searchParams.get('platform'), searchParams.get('platformstring'))
+                    return await proxyDifference(type, searchParams.get('platform'), searchParams.get('platformstring'))
                 }
                 if (pathname.startsWith("/v0/proxy/versions")) {
                     return await proxyVersions();

@@ -2,19 +2,22 @@ import {fetchJSON} from "./util";
 
 /**
  * Detect how many builds a proxy is behind
+ * @param type either plain or json
  * @param platform platform name
  * @param platformString the raw platform string
- * @returns {Promise<number>} number of builds behind, -1 for unknown platform
+ * @returns {Promise<number>} number of builds behind, -1 for unknown platform either as plain text or in a json object
  */
-async function proxyDifferenceRaw(platform, platformString) {
+async function proxyDifferenceRaw(type, platform, platformString) {
     platform = platform.toLowerCase();
     let tmp = platformString.split(":");
     let currentBuild = tmp[tmp.length - 1];
     if (platform === "bungeecord") {
-        return (await getBungeeBuild(platform)).tag_name.split("build/b")[1] - currentBuild;
+        const behind = (await getBungeeBuild(platform)).tag_name.split("build/b")[1] - currentBuild;
+        return type === "json" ? createJSONOutput(behind, true) : behind;
     } else if (platform === "waterfall") {
         let waterVersionJSON = await fetchJSON("https://fill.papermc.io/v3/projects/waterfall/versions/1.21/builds/latest");//get build directly
-        return waterVersionJSON.id - currentBuild;
+        const behind = waterVersionJSON.id - currentBuild;
+        return type === "json" ? createJSONOutput(behind, true) : behind;
     } else if (platform === "velocity") {
         let veloVersion = platformString.split(" ");
 
@@ -25,22 +28,26 @@ async function proxyDifferenceRaw(platform, platformString) {
         const version = result?.version;
 
         if (version.support.status === "UNSUPPORTED") {
-            return 999;//outdated/unsupported
+            return type === "json" ? createJSONOutput(999, false) : 999;//outdated/unsupported
         }
 
         const builds = result?.builds.at(-1);
 
         currentBuild = platformString.split("-b")[1].replace(")", "");//legacy format
         currentBuild = isNaN(currentBuild) ? platformString.split("-b")[2].replace(")", "") : currentBuild;
-        return builds - currentBuild;
+        const behind = builds - currentBuild;
+        return type === "json" ? createJSONOutput(behind, true) : behind;
     }
-    return -1;
+    return type === "json" ? createJSONOutput(-1, false, true) : -1;
 }
 
-export async function proxyDifference(platform, platformString) {
-    return new Response(await proxyDifferenceRaw(platform, platformString), {
+export async function proxyDifference(type, platform, platformString) {
+    return new Response(await proxyDifferenceRaw(type, platform, platformString), {
         status: 200,
-        headers: {'Access-Control-Allow-Origin': '*'}
+        headers: {
+            'Access-Control-Allow-Origin': '*',
+            'Content-Type': (type === "json") ? "application/json" : "text/plain"
+        }
     });
 
 }
@@ -64,6 +71,10 @@ export async function proxyVersions() {
         }
     });
 
+}
+
+function createJSONOutput(builds, support, unknown = false) {
+    return JSON.stringify({unknown: unknown, behind: builds > 0, buildsBehind: builds, supported: support})
 }
 
 async function getBungeeBuild() {
